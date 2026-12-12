@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · الطلاء الكهربي وقانون فاراداي</title>
+<meta name="description" content="الطلاء الكهربي: الكتلة المترسبة من التيار والزمن، والسماكة على مساحة معينة، والزمن اللازم لسماكة مطلوبة.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#4b3d57; --dim:#8d7f99; --pink:#c2648f; --lilac:#9b7ad0; --line:rgba(196,160,205,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #fbe0ee 0%, rgba(251,224,238,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e6dcfb 0%, rgba(230,220,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #e3f0fd 0%, rgba(227,240,253,0) 65%),
+      linear-gradient(180deg, #fffafd 0%, #f8f3fe 52%, #f4f8ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:860px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--pink); }
+  .sub { margin:0 auto; max-width:660px; color:var(--dim); font-size:14.5px; }
+  main { max-width:860px; margin:0 auto; padding:8px 20px 40px; }
+  .card, .pick {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(150,116,176,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .pick { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; margin-bottom:6px; }
+  .pick strong { font-weight:600; font-size:15px; }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  select, input[type=number] {
+    font-family:"Cascadia Mono", Consolas, "Courier New", monospace; font-size:15px; color:var(--ink);
+    background:rgba(255,255,255,.85); border:1px solid var(--line); border-radius:14px;
+    padding:9px 12px; direction:ltr; text-align:left;
+  }
+  select { font-family:inherit; }
+  input[type=number] { width:110px; }
+  select:focus, input[type=number]:focus { outline:2px solid rgba(194,100,143,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .field { display:flex; align-items:center; gap:7px; font-size:14px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:660px) { .out.two { grid-template-columns:1fr 1fr; } .out.three { grid-template-columns:1fr 1fr 1fr; } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:17px; color:#5d4b6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--pink); font-weight:600; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#6f8f76; }
+  footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card, .pick { padding:16px; border-radius:18px; } input[type=number] { width:92px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· الطلاء الكهربي وقانون فاراداي</span></h1>
+  <p class="sub">التيار بيمر في المحلول فيترسب معدن على الكاثود. الصفحة بتحسب الكتلة المترسبة من التيار والزمن، والسماكة اللي بتعملها على مساحة معينة، والزمن اللازم لسماكة مطلوبة.</p>
+</header>
+
+<main>
+  <section class="pick">
+    <strong>المعدن</strong>
+    <select id="metal" aria-label="المعدن"></select>
+    <span class="field"><label for="i">التيار (A)</label><input type="number" id="i" value="2" step="0.5"></span>
+    <span class="field"><label for="t">الزمن (min)</label><input type="number" id="t" value="30" step="5"></span>
+    <span class="field"><label for="area">المساحة (cm²)</label><input type="number" id="area" value="100" step="10"></span>
+  </section>
+
+  <section class="card">
+    <h2>١. الكتلة المترسبة</h2>
+    <p class="hint"><span class="ltr">m = (M I t)/(n F)</span>: الشحنة بتقسم على فاراداي تجيب مولات الإلكترونات، وعلى عدد الإلكترونات لكل أيون تجيب مولات المعدن.</p>
+    <div class="out three">
+      <div class="cell"><div class="k">الشحنة (C)</div><div class="v" id="qOut">-</div></div>
+      <div class="cell"><div class="k">مولات المعدن</div><div class="v" id="molOut">-</div></div>
+      <div class="cell"><div class="k">الكتلة (g)</div><div class="v" id="massOut">-</div></div>
+    </div>
+    <div class="msg" id="note1"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. السماكة</h2>
+    <p class="hint">الحجم = الكتلة ÷ الكثافة، والسماكة = الحجم ÷ المساحة.</p>
+    <div class="out two">
+      <div class="cell"><div class="k">الحجم (cm³)</div><div class="v" id="volOut">-</div></div>
+      <div class="cell"><div class="k">السماكة (µm)</div><div class="v" id="thickOut">-</div></div>
+    </div>
+    <div class="msg" id="note2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. الزمن لسماكة مطلوبة</h2>
+    <p class="hint">لو عايز سماكة معينة، احسب الكتلة اللازمة منها، وبعدين الشحنة، وبعدين الزمن من التيار.</p>
+    <div class="row">
+      <span class="field"><label for="want">السماكة المطلوبة (µm)</label><input type="number" id="want" value="20" step="5"></span>
+    </div>
+    <div class="out three">
+      <div class="cell"><div class="k">الكتلة اللازمة (g)</div><div class="v" id="needMassOut">-</div></div>
+      <div class="cell"><div class="k">الشحنة (C)</div><div class="v" id="needQOut">-</div></div>
+      <div class="cell"><div class="k">الزمن (min)</div><div class="v" id="needTOut">-</div></div>
+    </div>
+    <div class="msg" id="note3"></div>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function iso(t) { return '\u2066' + t + '\u2069'; }
+  function fmt(v) {
+    if (Object.is(v, -0)) v = 0;
+    if (Math.abs(v) < 1e-9) return '0';
+    if (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) return v.toExponential(3);
+    return String(Number(v.toPrecision(5)));
+  }
+  function bad(ids, msgId, err) {
+    ids.forEach(function (id) { $(id).textContent = '-'; });
+    var n = $(msgId); n.textContent = err.message; n.className = 'msg bad';
+  }
+  function good(msgId, text) { var n = $(msgId); n.textContent = text; n.className = 'msg good'; }
+
+  Plating.metals().forEach(function (m) {
+    var o = document.createElement('option');
+    o.value = m.key; o.textContent = m.nameAr + ' (' + m.symbol + ')';
+    $('metal').appendChild(o);
+  });
+  $('metal').value = 'copper';
+
+  function runDeposit() {
+    try {
+      var d = Plating.deposit($('metal').value, Number($('i').value), Number($('t').value));
+      $('qOut').innerHTML = '<b>' + fmt(d.chargeC) + '</b>';
+      $('molOut').textContent = fmt(d.moles);
+      $('massOut').textContent = fmt(d.massG);
+      good('note1', 'تيار ' + iso(fmt(Number($('i').value)) + ' A') + ' لمدة ' + iso(fmt(Number($('t').value)) + ' min') + ' بيرسب ' + iso(fmt(d.massG) + ' g') + ' من ' + d.metal + '.');
+    } catch (e) { bad(['qOut', 'molOut', 'massOut'], 'note1', e); }
+  }
+
+  function runThickness() {
+    try {
+      var d = Plating.deposit($('metal').value, Number($('i').value), Number($('t').value));
+      var t = Plating.thickness(d.massG, $('metal').value, Number($('area').value));
+      $('volOut').innerHTML = '<b>' + fmt(t.volumeCm3) + '</b>';
+      $('thickOut').textContent = fmt(t.thicknessUm);
+      good('note2', 'الكتلة دي على ' + iso(fmt(Number($('area').value)) + ' cm²') + ' بتعمل سماكة ' + iso(fmt(t.thicknessUm) + ' µm') + '.');
+    } catch (e) { bad(['volOut', 'thickOut'], 'note2', e); }
+  }
+
+  function runTime() {
+    try {
+      var t = Plating.timeForThickness($('metal').value, Number($('area').value), Number($('want').value), Number($('i').value));
+      $('needMassOut').innerHTML = '<b>' + fmt(t.massG) + '</b>';
+      $('needQOut').textContent = fmt(t.chargeC);
+      $('needTOut').textContent = fmt(t.minutes);
+      good('note3', 'سماكة ' + iso(fmt(Number($('want').value)) + ' µm') + ' على ' + iso(fmt(Number($('area').value)) + ' cm²') + ' محتاجة ' + iso(fmt(t.minutes) + ' min') + ' بتيار ' + iso(fmt(Number($('i').value)) + ' A') + '.');
+    } catch (e) { bad(['needMassOut', 'needQOut', 'needTOut'], 'note3', e); }
+  }
+
+  function all() { runDeposit(); runThickness(); runTime(); }
+  $('metal').addEventListener('change', all);
+  ['i', 't', 'area', 'want'].forEach(function (id) { $(id).addEventListener('input', all); });
+  all();
+})();
+</script>
+</body>
+</html>
