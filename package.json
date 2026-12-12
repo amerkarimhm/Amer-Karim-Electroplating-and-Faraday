@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-electroplating-and-faraday",
+  "version": "1.0.0",
+  "description": "Electroplating in Arabic: the mass Faraday's law deposits, the thickness it makes on a surface, and the time a coat of a given thickness takes",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["chemistry", "electroplating", "faraday", "electrolysis", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
